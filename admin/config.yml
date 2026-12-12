@@ -14,6 +14,42 @@ media_folder: assets/uploads
 public_folder: /medicinelist/assets/uploads
 
 collections:
+  # Quick section for adding new medicines. They show on the website right away
+  # (in the chosen list) once you press Save/Publish.
+  - name: add
+    label: "➕ Add New Medicine"
+    editor: { preview: false }
+    files:
+      - name: additions
+        label: New medicines
+        file: data/additions.json
+        format: json
+        fields:
+          - name: additions
+            label: New medicines
+            label_singular: New medicine
+            widget: list
+            add_to_top: true
+            summary: "{{fields.name}} — {{fields.potency}} ({{fields.list}})"
+            fields:
+              - { name: name, label: Medicine name, widget: string }
+              - name: potency
+                label: Potency
+                widget: relation
+                collection: inventory
+                file: potencies
+                value_field: "potencies.*"
+                search_fields: ["potencies.*"]
+                display_fields: ["potencies.*"]
+              - name: list
+                label: Add to list
+                widget: select
+                default: Medicines
+                options: ["Medicines", "Rare Medicines"]
+              - { name: company, label: Company, widget: string, required: false }
+              - { name: details, label: Details / notes, widget: text, required: false,
+                  hint: "Uses, symptoms, stock or shelf location — anything you want to show with this medicine" }
+
   - name: inventory
     label: Inventory
     editor: { preview: false }
@@ -39,6 +75,7 @@ collections:
                 search_fields: ["potencies.*"]
                 display_fields: ["potencies.*"]
               - { name: company, label: Company, widget: string, required: false }
+              - { name: details, label: Details / notes, widget: text, required: false }
           - name: rare
             label: Rare Medicines
             label_singular: Rare Medicine

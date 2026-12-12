@@ -31,9 +31,10 @@ async function signIn() {
   }
 }
 async function reloadFromGitHub() {
-  const [med, pots] = await Promise.all([GH.getFile(REPO.medPath), GH.getFile(REPO.potPath).catch(() => null)]);
-  shas = { med: med.sha, pots: pots && pots.sha };
-  Store.fromJson(med.json, pots && pots.json);
+  const [med, pots, adds] = await Promise.all([GH.getFile(REPO.medPath),
+    GH.getFile(REPO.potPath).catch(() => null), GH.getFile(REPO.addPath).catch(() => null)]);
+  shas = { med: med.sha, pots: pots && pots.sha, adds: adds && adds.sha };
+  Store.fromJson(med.json, pots && pots.json, adds && adds.json);
   items = Store.items(); selected.clear(); editing = null; changes = 0;
   $("dirty").textContent = "All changes saved"; $("saveGh").disabled = true;
   renderTable(); fillPotSelects(); fillNames();
@@ -41,9 +42,11 @@ async function reloadFromGitHub() {
 async function saveToGitHub() {
   $("saveGh").disabled = true; $("dirty").textContent = "Saving…";
   try {
-    const { med, pots } = Store.toJson();
+    const { med, pots, adds } = Store.toJson();
     shas.med = await GH.putFile(REPO.medPath, med, shas.med, `Update medicine inventory (${changes} change${changes > 1 ? "s" : ""})`);
     shas.pots = await GH.putFile(REPO.potPath, pots, shas.pots, "Update potency options");
+    // New medicines from the admin panel are now inside the main lists
+    if (shas.adds) shas.adds = await GH.putFile(REPO.addPath, adds, shas.adds, "Move new medicines into the main lists");
     changes = 0; $("dirty").textContent = "Saved ✓ — live in about a minute";
     toast("Saved to the website");
   } catch (e) {
@@ -100,11 +103,11 @@ function fillNames() {
 /* ---------- Add form ---------- */
 $("addForm").onsubmit = e => {
   e.preventDefault();
-  const r = { id: uid(), name: cleanText($("fName").value), potency: $("fPot").value, list: $("fList").value, company: cleanText($("fCo").value) };
+  const r = { id: uid(), name: cleanText($("fName").value), potency: $("fPot").value, list: $("fList").value, company: cleanText($("fCo").value), details: $("fDet").value.trim() };
   if (!r.name) return;
   if (items.some(x => key(x) === key(r)) && !confirm(`${r.name} ${r.potency} is already in ${LISTS[r.list]}. Add anyway?`)) return;
   items.unshift(r); commit();
-  $("fName").value = ""; $("fCo").value = ""; $("fName").focus();
+  $("fName").value = ""; $("fCo").value = ""; $("fDet").value = ""; $("fName").focus();
   toast(`Added ${r.name} ${r.potency}`);
 };
 

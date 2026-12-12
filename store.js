@@ -39,24 +39,32 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<":
    Everyone reads these files. Only someone with write access to the repo
    (the owner) can change them — via the Manage page or the CMS at /admin/. */
 const REPO = { owner: "sohamm10", name: "medicinelist", branch: "main",
-  medPath: "data/medicines.json", potPath: "data/potencies.json" };
+  medPath: "data/medicines.json", potPath: "data/potencies.json",
+  addPath: "data/additions.json" };   // "➕ Add New Medicine" section of /admin/
 
 const Store = {
   itemsList: [], potList: [...DEFAULT_POTS],
-  fromJson(med, pots) {
-    const mk = (list) => (r) => ({ id: uid(), name: cleanText(r.name), potency: normPot(r.potency), list, company: cleanText(r.company) });
-    this.itemsList = [...(med.medicines || []).map(mk("med")), ...(med.rare || []).map(mk("rare"))].filter(r => r.name);
+  fromJson(med, pots, adds) {
+    const mk = (list) => (r) => ({ id: uid(), name: cleanText(r.name), potency: normPot(r.potency), list,
+      company: cleanText(r.company), details: String(r.details ?? "").trim() });
+    const added = ((adds && adds.additions) || []).map(r => mk(/rare/i.test(r.list || "") ? "rare" : "med")(r));
+    this.itemsList = [...added, ...(med.medicines || []).map(mk("med")), ...(med.rare || []).map(mk("rare"))].filter(r => r.name);
     this.potList = (pots && pots.potencies && pots.potencies.length ? pots.potencies : DEFAULT_POTS).map(normPot).filter(Boolean);
   },
+  // Saving from the Manage page folds new medicines into the main lists
   toJson() {
-    const out = (list) => this.itemsList.filter(r => r.list === list).map(r => ({ name: r.name, potency: r.potency, company: r.company || "" }));
-    return { med: { medicines: out("med"), rare: out("rare") }, pots: { potencies: this.pots() } };
+    const out = (list) => this.itemsList.filter(r => r.list === list).map(r => {
+      const o = { name: r.name, potency: r.potency, company: r.company || "" };
+      if (r.details) o.details = r.details;
+      return o;
+    });
+    return { med: { medicines: out("med"), rare: out("rare") }, pots: { potencies: this.pots() }, adds: { additions: [] } };
   },
   // Public site: read the JSON files published with the site
   async load() {
     const get = (p) => fetch(`${p}?v=${Date.now()}`, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(p); return r.json(); });
-    const [med, pots] = await Promise.all([get(REPO.medPath), get(REPO.potPath).catch(() => null)]);
-    this.fromJson(med, pots);
+    const [med, pots, adds] = await Promise.all([get(REPO.medPath), get(REPO.potPath).catch(() => null), get(REPO.addPath).catch(() => null)]);
+    this.fromJson(med, pots, adds);
   },
   items() { return this.itemsList; },
   save(items) { this.itemsList = items; },

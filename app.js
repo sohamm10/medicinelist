@@ -91,10 +91,10 @@ function render() {
   renderSuggest(rows, terms);
   const res = $("results");
   if (!rows.length) { res.innerHTML = `<div class="empty">No remedy found in either list.</div>`; return; }
-  const listCol = searching, coCol = rows.some(r => r.company);
+  const listCol = searching, coCol = rows.some(r => r.company), dtCol = rows.some(r => r.details);
   if (state.view === "cards") {
     res.innerHTML = `<div class="cards">${rows.map(r => `
-      <div class="card"><div class="card-name">${hl(r.name, terms)}</div>${badge(r.potency)}
+      <div class="card"><div class="card-name">${hl(r.name, terms)}</div>${badge(r.potency)}${r.details ? `<div class="details">${esc(r.details)}</div>` : ""}
       ${r.company ? `<div class="tag">${esc(r.company)}</div>` : ""}
       ${listCol ? `${listTag(r.list)}` : ""}</div>`).join("")}</div>`;
   } else if (state.view === "grouped") {
@@ -104,9 +104,9 @@ function render() {
       [...g.values()].map((x, i) => `<tr><td>${i + 1}</td><td>${hl(x.name, terms)}</td><td>${
         x.items.map(r => badge(r.potency, listCol ? " · " + listName(r.list) : "")).join(" ")}</td></tr>`).join("")}</tbody></table>`;
   } else {
-    res.innerHTML = `<table><thead><tr><th>#</th><th>Medicine</th><th>Potency</th>${coCol ? "<th>Company</th>" : ""}${listCol ? "<th>List</th>" : ""}</tr></thead><tbody>${
+    res.innerHTML = `<table><thead><tr><th>#</th><th>Medicine</th><th>Potency</th>${coCol ? "<th>Company</th>" : ""}${dtCol ? "<th>Details</th>" : ""}${listCol ? "<th>List</th>" : ""}</tr></thead><tbody>${
       rows.map((r, i) => `<tr><td>${i + 1}</td><td>${hl(r.name, terms)}</td><td>${badge(r.potency)}</td>${
-        coCol ? `<td>${esc(r.company)}</td>` : ""}${listCol ? `<td>${listTag(r.list)}</td>` : ""}</tr>`).join("")}</tbody></table>`;
+        coCol ? `<td>${esc(r.company)}</td>` : ""}${dtCol ? `<td class="details">${esc(r.details)}</td>` : ""}${listCol ? `<td>${listTag(r.list)}</td>` : ""}</tr>`).join("")}</tbody></table>`;
   }
 }
 

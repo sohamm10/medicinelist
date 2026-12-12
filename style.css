@@ -192,7 +192,7 @@ kbd { border: 1px solid var(--line); padding: 0 5px; border-radius: 3px; backgro
 .hidden { display: none !important; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 10px; }
 .form-grid .wide { grid-column: 1 / -1; }
-.form-grid input, .form-grid select, .inline-form input, .toolbar input, .toolbar select, table.manage input, table.manage select {
+.form-grid input, .form-grid select, .form-grid textarea, .inline-form input, .toolbar input, .toolbar select, table.manage input, table.manage select {
   width: 100%; padding: 8px 10px; font-family: inherit; font-size: .95rem; color: var(--ink);
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
 .inline-form { display: flex; gap: 8px; margin-top: 10px; }
@@ -248,3 +248,6 @@ tr.editing { background: var(--bg2); }
 .savebar .status { margin: 0; }
 a.btn { text-decoration: none; display: inline-block; }
 #loginPanel { max-width: 640px; margin: 24px auto 0; }
+
+.details { font-size: .85rem; color: var(--muted); white-space: pre-line; }
+.card .details { margin-top: 6px; }
