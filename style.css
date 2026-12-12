@@ -332,3 +332,11 @@ table.manage .details { margin-top: 2px; }
   #results .list-tag { font-size: .62rem; padding: 2px 5px; letter-spacing: 0; }
   #results .badge { padding: 1px 6px; }
 }
+
+/* ===== Back to top ===== */
+.to-top { position: fixed; right: 18px; bottom: 18px; z-index: 30; width: 48px; height: 48px; border-radius: 50%;
+  border: 2px solid var(--card); background: var(--accent); color: var(--card); font-size: 1.2rem; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35); opacity: 0; transform: translateY(20px); pointer-events: none; transition: .25s; }
+.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.to-top:hover { filter: brightness(1.15); }
+[data-theme=terminal] .to-top, [data-theme=artdeco] .to-top, [data-theme=arcade] .to-top { color: #111; }

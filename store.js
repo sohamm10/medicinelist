@@ -157,3 +157,11 @@ function initThemes() {
     }
   });
 }
+
+// Back-to-top button (both pages): appears after scrolling down
+document.addEventListener("DOMContentLoaded", () => {
+  const b = document.getElementById("toTop"); if (!b) return;
+  const show = () => b.classList.toggle("show", window.scrollY > 400);
+  window.addEventListener("scroll", show, { passive: true }); show();
+  b.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+});
