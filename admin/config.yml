@@ -1,12 +1,18 @@
 # Sveltia CMS — owner-only editor for the medicine inventory.
-# Sign in with GitHub (use "Sign In with Token" and a token that can write to this repo).
+# Sign in with "Sign In Using Access Token" (a token that can write to this repo).
 # Only people with write access to sohamm10/medicinelist can save changes.
+#
+# Every remedy is its own file, so the CMS lists them one by one:
+# use the search box (Ctrl+F), sort by name/potency, then click a remedy
+# to edit or delete it, or press "New" to add one.
 backend:
   name: github
   repo: sohamm10/medicinelist
   branch: main
   commit_messages:
+    create: "Add {{collection}} “{{slug}}”"
     update: "Update {{collection}} “{{slug}}”"
+    delete: "Delete {{collection}} “{{slug}}”"
 
 site_url: https://sohamm10.github.io/medicinelist/
 display_url: https://sohamm10.github.io/medicinelist/
@@ -14,75 +20,54 @@ media_folder: assets/uploads
 public_folder: /medicinelist/assets/uploads
 
 collections:
-  # Quick section for adding new medicines. They show on the website right away
-  # (in the chosen list) once you press Save/Publish.
-  - name: add
-    label: "➕ Add New Medicine"
+  - name: medicines
+    label: Medicines
+    label_singular: Medicine
+    description: "Search with the box at the top (Ctrl+F). Click a remedy to edit or delete it; press New to add one."
+    folder: _data/med
+    format: json
+    extension: json
+    create: true
+    delete: true
+    identifier_field: name
+    slug: "{{name}}-{{potency}}"
+    summary: "{{name}} — {{potency}}"
+    sortable_fields: [name, potency, company]
+    editor: { preview: false }
+    fields: &medfields
+      - { name: name, label: Medicine name, widget: string }
+      - name: potency
+        label: Potency
+        widget: relation
+        collection: settings
+        file: potencies
+        value_field: "potencies.*"
+        search_fields: ["potencies.*"]
+        display_fields: ["potencies.*"]
+      - { name: company, label: Company, widget: string, required: false }
+      - { name: details, label: Details / notes, widget: text, required: false,
+          hint: "Uses, symptoms, stock or shelf location — shown with this medicine on the website" }
+
+  - name: rare
+    label: Rare Medicines
+    label_singular: Rare Medicine
+    description: "Search with the box at the top (Ctrl+F). Click a remedy to edit or delete it; press New to add one."
+    folder: _data/rare
+    format: json
+    extension: json
+    create: true
+    delete: true
+    identifier_field: name
+    slug: "{{name}}-{{potency}}"
+    summary: "{{name}} — {{potency}}"
+    sortable_fields: [name, potency, company]
+    editor: { preview: false }
+    fields: *medfields
+
+  - name: settings
+    label: Settings
     editor: { preview: false }
     files:
-      - name: additions
-        label: New medicines
-        file: data/additions.json
-        format: json
-        fields:
-          - name: additions
-            label: New medicines
-            label_singular: New medicine
-            widget: list
-            add_to_top: true
-            summary: "{{fields.name}} — {{fields.potency}} ({{fields.list}})"
-            fields:
-              - { name: name, label: Medicine name, widget: string }
-              - name: potency
-                label: Potency
-                widget: relation
-                collection: inventory
-                file: potencies
-                value_field: "potencies.*"
-                search_fields: ["potencies.*"]
-                display_fields: ["potencies.*"]
-              - name: list
-                label: Add to list
-                widget: select
-                default: Medicines
-                options: ["Medicines", "Rare Medicines"]
-              - { name: company, label: Company, widget: string, required: false }
-              - { name: details, label: Details / notes, widget: text, required: false,
-                  hint: "Uses, symptoms, stock or shelf location — anything you want to show with this medicine" }
-
-  - name: inventory
-    label: Inventory
-    editor: { preview: false }
-    files:
-      - name: medicines
-        label: Medicines & Rare Medicines
-        file: data/medicines.json
-        format: json
-        fields:
-          - name: medicines
-            label: Medicines
-            label_singular: Medicine
-            widget: list
-            summary: "{{fields.name}} — {{fields.potency}}"
-            fields: &medfields
-              - { name: name, label: Medicine name, widget: string }
-              - name: potency
-                label: Potency
-                widget: relation
-                collection: inventory
-                file: potencies
-                value_field: "potencies.*"
-                search_fields: ["potencies.*"]
-                display_fields: ["potencies.*"]
-              - { name: company, label: Company, widget: string, required: false }
-              - { name: details, label: Details / notes, widget: text, required: false }
-          - name: rare
-            label: Rare Medicines
-            label_singular: Rare Medicine
-            widget: list
-            summary: "{{fields.name}} — {{fields.potency}}"
-            fields: *medfields
-
       - name: potencies
         label: Potency options
         file: data/potencies.json

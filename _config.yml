@@ -1,0 +1,4 @@
+# GitHub Pages (Jekyll) settings. Jekyll joins the per-medicine files in _data/
+# into data/medicines.json each time the site is published.
+exclude: [README.md, ASSETS]
+include: [admin]

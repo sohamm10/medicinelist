@@ -39,32 +39,28 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<":
    Everyone reads these files. Only someone with write access to the repo
    (the owner) can change them — via the Manage page or the CMS at /admin/. */
 const REPO = { owner: "sohamm10", name: "medicinelist", branch: "main",
-  medPath: "data/medicines.json", potPath: "data/potencies.json",
-  addPath: "data/additions.json" };   // "➕ Add New Medicine" section of /admin/
+  medPath: "data/medicines.json",          // built by GitHub Pages from the folders below
+  potPath: "data/potencies.json",
+  dirs: { med: "_data/med", rare: "_data/rare" } };  // one JSON file per remedy
 
 const Store = {
   itemsList: [], potList: [...DEFAULT_POTS],
-  fromJson(med, pots, adds) {
-    const mk = (list) => (r) => ({ id: uid(), name: cleanText(r.name), potency: normPot(r.potency), list,
-      company: cleanText(r.company), details: String(r.details ?? "").trim() });
-    const added = ((adds && adds.additions) || []).map(r => mk(/rare/i.test(r.list || "") ? "rare" : "med")(r));
-    this.itemsList = [...added, ...(med.medicines || []).map(mk("med")), ...(med.rare || []).map(mk("rare"))].filter(r => r.name);
+  mk(r, list, path) {
+    return { id: uid(), name: cleanText(r.name), potency: normPot(r.potency), list,
+      company: cleanText(r.company), details: String(r.details ?? "").trim(), path };
+  },
+  setPots(pots) {
     this.potList = (pots && pots.potencies && pots.potencies.length ? pots.potencies : DEFAULT_POTS).map(normPot).filter(Boolean);
   },
-  // Saving from the Manage page folds new medicines into the main lists
-  toJson() {
-    const out = (list) => this.itemsList.filter(r => r.list === list).map(r => {
-      const o = { name: r.name, potency: r.potency, company: r.company || "" };
-      if (r.details) o.details = r.details;
-      return o;
-    });
-    return { med: { medicines: out("med"), rare: out("rare") }, pots: { potencies: this.pots() }, adds: { additions: [] } };
+  fromJson(med, pots) {
+    this.itemsList = [...(med.medicines || []).map(r => this.mk(r, "med")), ...(med.rare || []).map(r => this.mk(r, "rare"))].filter(r => r.name);
+    this.setPots(pots);
   },
-  // Public site: read the JSON files published with the site
+  // Public site: read the combined list published with the site
   async load() {
     const get = (p) => fetch(`${p}?v=${Date.now()}`, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(p); return r.json(); });
-    const [med, pots, adds] = await Promise.all([get(REPO.medPath), get(REPO.potPath).catch(() => null), get(REPO.addPath).catch(() => null)]);
-    this.fromJson(med, pots, adds);
+    const [med, pots] = await Promise.all([get(REPO.medPath), get(REPO.potPath).catch(() => null)]);
+    this.fromJson(med, pots);
   },
   items() { return this.itemsList; },
   save(items) { this.itemsList = items; },
@@ -102,7 +98,44 @@ const GH = {
       method: "PUT", body: JSON.stringify({ message, content: btoa(bin), sha, branch: REPO.branch }) });
     return r.content.sha;
   },
+  // Read every remedy file (both folders) + potency options + current commit, in one request
+  async loadAll() {
+    const tree = (dir) => `${dir.replace(/\W/g, "")}: object(expression: "${REPO.branch}:${REPO.dirs[dir]}") {
+      ... on Tree { entries { name object { ... on Blob { text } } } } }`;
+    const q = `{ repository(owner: "${REPO.owner}", name: "${REPO.name}") {
+      head: object(expression: "${REPO.branch}") { oid }
+      pots: object(expression: "${REPO.branch}:${REPO.potPath}") { ... on Blob { text } }
+      ${tree("med")} ${tree("rare")} } }`;
+    const r = await this.api("/graphql", { method: "POST", body: JSON.stringify({ query: q }) });
+    if (r.errors) throw new Error(r.errors[0].message);
+    const repo = r.data.repository, files = [];
+    for (const list of ["med", "rare"])
+      for (const e of (repo[list] && repo[list].entries) || [])
+        if (e.name.endsWith(".json") && e.object && e.object.text != null)
+          try { files.push({ list, path: `${REPO.dirs[list]}/${e.name}`, json: JSON.parse(e.object.text) }); } catch {}
+    return { head: repo.head.oid, pots: repo.pots ? JSON.parse(repo.pots.text) : null, files };
+  },
+  // Save many files (add / change / delete) as ONE commit. Fails if the repo moved on since `base`.
+  async commitFiles(base, changes, message) {
+    const R = `/repos/${REPO.owner}/${REPO.name}/git`;
+    const ref = await this.api(`${R}/ref/heads/${REPO.branch}`);
+    if (ref.object.sha !== base) { const e = new Error("changed elsewhere"); e.status = 409; throw e; }
+    const baseCommit = await this.api(`${R}/commits/${base}`);
+    const tree = await this.api(`${R}/trees`, { method: "POST", body: JSON.stringify({ base_tree: baseCommit.tree.sha,
+      tree: changes.map(c => c.content == null
+        ? { path: c.path, mode: "100644", type: "blob", sha: null }
+        : { path: c.path, mode: "100644", type: "blob", content: c.content }) }) });
+    const commit = await this.api(`${R}/commits`, { method: "POST", body: JSON.stringify({ message, tree: tree.sha, parents: [base] }) });
+    await this.api(`${R}/refs/heads/${REPO.branch}`, { method: "PATCH", body: JSON.stringify({ sha: commit.sha }) });
+    return commit.sha;
+  },
 };
+
+// File name for a remedy, e.g. "nux-vom-200c.json" (same style the CMS uses)
+function slugFor(r) {
+  return (`${r.name} ${r.potency}`).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "medicine";
+}
+const fileText = (r) => JSON.stringify({ name: r.name, potency: r.potency, company: r.company || "", details: r.details || "" }, null, 2) + "\n";
 
 function setTheme(k) {
   if (!THEMES[k]) k = "apothecary";

@@ -3,7 +3,7 @@ let items = [];
 let editing = null;            // id of row being edited
 const selected = new Set();
 let workbook = null, parsed = [];
-let shas = {}, changes = 0;
+let changes = 0;
 
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
@@ -30,23 +30,49 @@ async function signIn() {
     GH.token = "";
   }
 }
+// What is in the repo right now: path -> file text, plus the commit it came from
+let saved = { head: null, files: new Map(), pots: "" };
+const potsText = () => JSON.stringify({ potencies: Store.pots() }, null, 2) + "\n";
+
 async function reloadFromGitHub() {
-  const [med, pots, adds] = await Promise.all([GH.getFile(REPO.medPath),
-    GH.getFile(REPO.potPath).catch(() => null), GH.getFile(REPO.addPath).catch(() => null)]);
-  shas = { med: med.sha, pots: pots && pots.sha, adds: adds && adds.sha };
-  Store.fromJson(med.json, pots && pots.json, adds && adds.json);
+  const all = await GH.loadAll();
+  Store.itemsList = all.files.map(f => Store.mk(f.json, f.list, f.path)).filter(r => r.name);
+  Store.setPots(all.pots);
+  saved = { head: all.head, files: new Map(Store.itemsList.map(r => [r.path, fileText(r)])), pots: potsText() };
   items = Store.items(); selected.clear(); editing = null; changes = 0;
   $("dirty").textContent = "All changes saved"; $("saveGh").disabled = true;
   renderTable(); fillPotSelects(); fillNames();
 }
+// Work out which remedy files to add, change or delete
+function pendingChanges() {
+  const out = [], keep = new Set();
+  const used = new Set(items.map(r => r.path).filter(p => p && saved.files.has(p)));
+  for (const r of items) {
+    const dir = REPO.dirs[r.list];
+    if (!r.path || !r.path.startsWith(dir + "/") || keep.has(r.path)) {   // new, moved list, or duplicated
+      let base = `${dir}/${slugFor(r)}`, p = `${base}.json`, n = 2;
+      while (used.has(p) || keep.has(p)) p = `${base}-${n++}.json`;
+      r.path = p;
+    }
+    keep.add(r.path);
+    const text = fileText(r);
+    if (saved.files.get(r.path) !== text) out.push({ path: r.path, content: text });
+  }
+  for (const p of saved.files.keys()) if (!keep.has(p)) out.push({ path: p, content: null });
+  if (potsText() !== saved.pots) out.push({ path: REPO.potPath, content: potsText() });
+  return out;
+}
 async function saveToGitHub() {
   $("saveGh").disabled = true; $("dirty").textContent = "Saving…";
   try {
-    const { med, pots, adds } = Store.toJson();
-    shas.med = await GH.putFile(REPO.medPath, med, shas.med, `Update medicine inventory (${changes} change${changes > 1 ? "s" : ""})`);
-    shas.pots = await GH.putFile(REPO.potPath, pots, shas.pots, "Update potency options");
-    // New medicines from the admin panel are now inside the main lists
-    if (shas.adds) shas.adds = await GH.putFile(REPO.addPath, adds, shas.adds, "Move new medicines into the main lists");
+    const list = pendingChanges();
+    if (list.length) {
+      const adds = list.filter(c => c.content != null && !saved.files.has(c.path) && c.path !== REPO.potPath).length;
+      const dels = list.filter(c => c.content == null).length;
+      const msg = `Update medicine inventory: ${adds} added, ${list.length - adds - dels} changed, ${dels} deleted`;
+      saved.head = await GH.commitFiles(saved.head, list, msg);
+      for (const c of list) c.path === REPO.potPath ? (saved.pots = c.content) : c.content == null ? saved.files.delete(c.path) : saved.files.set(c.path, c.content);
+    }
     changes = 0; $("dirty").textContent = "Saved ✓ — live in about a minute";
     toast("Saved to the website");
   } catch (e) {
@@ -267,7 +293,7 @@ $("table").addEventListener("click", e => {
   if (a === "edit") { editing = id; renderTable(); }
   else if (a === "cancel") { editing = null; renderTable(); }
   else if (a === "save") saveRow(tr, r);
-  else if (a === "dup") { const i = items.indexOf(r); items.splice(i + 1, 0, { ...r, id: uid() }); editing = items[i + 1].id; commit(); }
+  else if (a === "dup") { const i = items.indexOf(r); items.splice(i + 1, 0, { ...r, id: uid(), path: undefined }); editing = items[i + 1].id; commit(); }
   else if (a === "del" && confirm(`Delete ${r.name} ${r.potency}?`)) { items = items.filter(x => x.id !== id); commit(); toast(`Deleted ${r.name}`); }
 });
 $("table").addEventListener("keydown", e => {
