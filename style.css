@@ -352,3 +352,4 @@ table.manage .details { margin-top: 2px; }
 .q-clear.hidden { display: none; }
 [data-theme=terminal] .q-clear, [data-theme=artdeco] .q-clear, [data-theme=arcade] .q-clear { color: #111; }
 @media (max-width: 640px) { .q-clear { width: 38px; height: 38px; font-size: 1.1rem; } }
+@media (max-width: 640px) { #results { min-height: 85vh; } }
