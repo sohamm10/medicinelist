@@ -301,3 +301,12 @@ a.btn { text-decoration: none; display: inline-block; }
   font: 600 16px "Segoe UI", system-ui, sans-serif; }
 .ls-btn:hover { background: #115e59; }
 table.manage .details { margin-top: 2px; }
+
+/* ===== Ledger tabs ===== */
+.ledger-tabs { display: flex; gap: 6px; margin: 4px 0 10px; flex-wrap: wrap; }
+.lt { font: 600 15px "Segoe UI", system-ui, sans-serif; padding: 9px 18px; border-radius: 8px 8px 0 0; cursor: pointer;
+  border: 2px solid #0f766e; border-bottom: none; background: #fff; color: #0f766e; }
+.lt span { font-weight: normal; opacity: .75; font-size: .85em; }
+.lt:hover { background: #f0fdfa; }
+.lt.on { background: #0f766e; color: #fff; }
+.ledger-tabs + .ledger-search { margin-top: 0; border-top-left-radius: 0; }

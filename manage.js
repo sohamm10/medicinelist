@@ -226,6 +226,14 @@ function renderTable() {
   const rows = visible();
   [...selected].forEach(id => { if (!items.some(r => r.id === id)) selected.delete(id); });
   $("mStatus").textContent = `${rows.length} of ${items.length} entries` + (selected.size ? ` · ${selected.size} selected` : "");
+  // Tabs: counts and active state follow the list filter
+  const cnt = { "": items.length, med: items.filter(r => r.list === "med").length, rare: items.filter(r => r.list === "rare").length };
+  document.querySelectorAll("#ledgerTabs .lt").forEach(b => {
+    b.classList.toggle("on", b.dataset.l === $("mList").value);
+    b.querySelector("span").textContent = `(${cnt[b.dataset.l]})`;
+  });
+  const ph = { "": "all medicines", med: "Medicines", rare: "Rare Medicines" }[$("mList").value];
+  $("mq").placeholder = `Search ${ph} by name, potency, company or notes…  (press / to jump here)`;
   $("bulkDel").disabled = $("bulkMove").disabled = !selected.size;
   const allOn = rows.length && rows.every(r => selected.has(r.id));
   $("table").innerHTML = `<table class="manage"><thead><tr>
@@ -315,3 +323,8 @@ $("resetAll").onclick = async () => {
 
 initThemes();
 if (GH.token) signIn();
+
+document.getElementById("ledgerTabs").onclick = e => {
+  const b = e.target.closest(".lt"); if (!b) return;
+  $("mList").value = b.dataset.l; renderTable(); $("mq").focus();
+};
