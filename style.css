@@ -325,3 +325,10 @@ table.manage .details { margin-top: 2px; }
   .sug { flex-wrap: wrap; gap: 4px 8px; }
   .sug-name { flex-basis: 100%; }
 }
+@media (max-width: 640px) {
+  #results { overflow-x: auto; }
+  #results th:first-child, #results td:first-child { display: none; }
+  #results th, #results td { padding: 6px 5px; }
+  #results .list-tag { font-size: .62rem; padding: 2px 5px; letter-spacing: 0; }
+  #results .badge { padding: 1px 6px; }
+}
