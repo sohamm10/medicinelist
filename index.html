@@ -6,7 +6,7 @@
 <title>Medicine Inventory</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Playfair+Display:wght@400;700&family=Special+Elite&family=VT323&family=Cinzel:wght@400;700&family=Courier+Prime&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=UnifrakturMaguntia&family=Press+Start+2P&family=Lora:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body data-theme="apothecary">
 <div class="frame">
@@ -24,6 +24,7 @@
   <nav class="tabs">
     <button class="tab active" data-tab="med">Medicines <span id="countMed"></span></button>
     <button class="tab" data-tab="rare">Rare Medicines <span id="countRare"></span></button>
+    <button type="button" class="adv-tab" data-adv>Advanced ▾</button>
   </nav>
 
   <section class="search-panel">
@@ -32,7 +33,7 @@
         <input id="q" type="search" placeholder="Search all medicines &amp; rare medicines… (try: arn, &quot;nux vom&quot;, kali 200)" autocomplete="off">
         <div id="suggest" class="suggest hidden"></div>
       </div>
-      <button id="toggleAdv" class="btn">Advanced ▾</button>
+      <button id="toggleAdv" class="btn" data-adv>Advanced ▾</button>
     </div>
     <div id="adv" class="adv hidden">
       <div class="field">
@@ -87,7 +88,7 @@
     <p>Shortcuts: <kbd>/</kbd> focus search · <kbd>Esc</kbd> clear · <kbd>T</kbd> next theme</p>
   </footer>
 </div>
-<script src="store.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="store.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

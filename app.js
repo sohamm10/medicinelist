@@ -196,10 +196,11 @@ function buildControls() {
   $("sort").onchange = e => { state.sort = e.target.value; render(); };
   $("view").onchange = e => { state.view = e.target.value; render(); };
   $("both").onchange = e => { state.both = e.target.checked; render(); };
-  $("toggleAdv").onclick = () => {
+  // Two Advanced buttons: beside the search box (desktop) and beside the tabs (phones)
+  document.querySelectorAll("[data-adv]").forEach(b => b.onclick = () => {
     const h = $("adv").classList.toggle("hidden");
-    $("toggleAdv").textContent = h ? "Advanced ▾" : "Advanced ▴";
-  };
+    document.querySelectorAll("[data-adv]").forEach(x => x.textContent = h ? "Advanced ▾" : "Advanced ▴");
+  });
   $("reset").onclick = () => {
     Object.assign(state, { q: "", mode: "contains", letter: null, sort: "name-asc", view: "table", both: false });
     state.pots.clear();

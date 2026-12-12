@@ -310,3 +310,18 @@ table.manage .details { margin-top: 2px; }
 .lt:hover { background: #f0fdfa; }
 .lt.on { background: #0f766e; color: #fff; }
 .ledger-tabs + .ledger-search { margin-top: 0; border-top-left-radius: 0; }
+
+/* ===== Phones: Advanced button joins the tabs; search uses full width ===== */
+.adv-tab { display: none; }
+@media (max-width: 640px) {
+  .tabs { flex-wrap: wrap; gap: 6px; }
+  .tab { padding: 8px 12px; font-size: .95rem; flex: 1 1 auto; }
+  .adv-tab { display: block; padding: 8px 12px; font-family: inherit; font-size: .9rem; cursor: pointer; color: var(--ink);
+    background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  #toggleAdv { display: none; }
+  .search-row { display: block; }
+  .search-box { width: 100%; }
+  .suggest { left: 0; right: 0; }
+  .sug { flex-wrap: wrap; gap: 4px 8px; }
+  .sug-name { flex-basis: 100%; }
+}
