@@ -126,7 +126,7 @@ function renderSuggest(rows, terms) {
 }
 function pickSuggest(i) {
   const r = sugRows[i]; if (!r) return;
-  state.q = `"${r.name}"`; $("q").value = state.q;
+  state.q = `"${r.name}"`; $("q").value = state.q; $("qClear").classList.remove("hidden");
   $("suggest").classList.add("hidden"); $("q").blur(); render();
 }
 function moveSuggest(d) {
@@ -162,8 +162,20 @@ function buildControls() {
     document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === t));
     state.tab = t.dataset.tab; render();
   });
-  $("q").oninput = e => { state.q = e.target.value; render(); };
-  $("q").onfocus = () => render();
+  // Phones: keep the search box at the top of the screen so suggestions are visible above the keyboard
+  const isPhone = () => window.matchMedia("(max-width: 640px)").matches;
+  const pinSearch = () => {
+    if (!isPhone()) return;
+    const y = $("q").getBoundingClientRect().top + window.scrollY - 10;
+    if (Math.abs(window.scrollY - y) > 4) window.scrollTo({ top: y, behavior: "smooth" });
+  };
+  const pinSoon = () => { pinSearch(); setTimeout(pinSearch, 350); setTimeout(pinSearch, 700); }; // again after the keyboard opens
+  const syncClear = () => $("qClear").classList.toggle("hidden", !$("q").value);
+  $("q").oninput = e => { state.q = e.target.value; syncClear(); render(); pinSearch(); };
+  $("q").onfocus = () => { render(); pinSoon(); };
+  window.visualViewport && window.visualViewport.addEventListener("resize", () => { if (document.activeElement === $("q")) pinSearch(); });
+  $("qClear").onmousedown = e => e.preventDefault();   // keep keyboard open
+  $("qClear").onclick = () => { $("q").value = ""; state.q = ""; syncClear(); render(); $("q").focus(); };
   $("q").onblur = () => setTimeout(() => $("suggest").classList.add("hidden"), 150);
   // Phones: when the search box is tapped, bring the search bar to the top of the screen
   // so suggestions, results and options show below it instead of under the keyboard.
@@ -212,7 +224,7 @@ function buildControls() {
   document.addEventListener("keydown", e => {
     const typing = ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName);
     if (e.key === "/" && !typing) { e.preventDefault(); $("q").focus(); }
-    else if (e.key === "Escape") { $("q").value = ""; state.q = ""; render(); $("q").blur(); }
+    else if (e.key === "Escape") { $("q").value = ""; state.q = ""; $("qClear").classList.add("hidden"); render(); $("q").blur(); }
   });
 }
 
