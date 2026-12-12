@@ -177,26 +177,6 @@ function buildControls() {
   $("qClear").onmousedown = e => e.preventDefault();   // keep keyboard open
   $("qClear").onclick = () => { $("q").value = ""; state.q = ""; syncClear(); render(); $("q").focus(); };
   $("q").onblur = () => setTimeout(() => $("suggest").classList.add("hidden"), 150);
-  // Phones: when the search box is tapped, bring the search bar to the top of the screen
-  // so suggestions, results and options show below it instead of under the keyboard.
-  const isPhone = () => window.matchMedia("(max-width: 600px), (max-width: 900px) and (pointer: coarse)").matches;
-  const pinSearch = () => {
-    const panel = document.querySelector(".search-panel");
-    const y = panel.getBoundingClientRect().top + window.scrollY - 8;
-    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: Math.max(0, y), behavior: smooth ? "smooth" : "auto" });
-  };
-  $("q").addEventListener("focus", () => {
-    if (!isPhone()) return;
-    document.body.classList.add("search-pinned");
-    pinSearch();
-    setTimeout(pinSearch, 350);               // again once the on-screen keyboard has opened
-    if (window.visualViewport) {
-      const once = () => { visualViewport.removeEventListener("resize", once); pinSearch(); };
-      visualViewport.addEventListener("resize", once);
-    }
-  });
-  $("q").addEventListener("blur", () => document.body.classList.remove("search-pinned"));
   $("q").onkeydown = e => {
     if ($("suggest").classList.contains("hidden")) return;
     if (e.key === "ArrowDown") { e.preventDefault(); moveSuggest(1); }
