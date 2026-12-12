@@ -270,10 +270,10 @@ a.btn { text-decoration: none; display: inline-block; }
   border-radius: 50%; cursor: pointer; line-height: 1; }
 .modal-x:hover { background: rgba(255,255,255,.3); }
 .modal-body { padding: 20px 22px 6px; display: grid; gap: 14px; }
-.modal-body label { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; color: #374151; }
+.modal-body label { display: block; font-weight: 600; font-size: .9rem; color: #374151; }
 .modal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .modal input, .modal select, .modal textarea { font: inherit; font-weight: normal; color: #111827; background: #f9fafb;
-  border: 1.5px solid #d1d5db; border-radius: 8px; padding: 10px 12px; width: 100%; }
+  border: 1.5px solid #d1d5db; border-radius: 8px; padding: 10px 12px; width: 100%; display: block; margin-top: 6px; }
 .modal input:focus, .modal select:focus, .modal textarea:focus { outline: none; border-color: #0f766e;
   box-shadow: 0 0 0 3px rgba(15,118,110,.2); background: #fff; }
 .req { color: #dc2626; } .opt { color: #6b7280; font-weight: normal; }
