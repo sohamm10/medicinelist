@@ -37,6 +37,7 @@
   <div class="savebar" id="savebar">
     <span id="who"></span>
     <span class="spacer"></span>
+    <button class="add-btn" type="button" data-open-add>＋ Add Medicine</button>
     <span id="dirty" class="status"></span>
     <button class="btn primary" id="saveGh" disabled>Save to website</button>
     <a class="btn" href="admin/" title="Content editor">Open CMS</a>
@@ -73,15 +74,8 @@
     <!-- Add form -->
     <section class="panel">
       <h2>❦ Add Medicine</h2>
-      <form id="addForm" class="form-grid">
-        <div class="field wide"><label>Medicine name *</label><input id="fName" required placeholder="e.g. Belladonna" list="nameList"></div>
-        <div class="field"><label>Potency *</label><select id="fPot" required></select></div>
-        <div class="field"><label>List</label>
-          <select id="fList"><option value="med">Medicines</option><option value="rare">Rare Medicines</option></select></div>
-        <div class="field wide"><label>Company (optional)</label><input id="fCo" placeholder="e.g. SBL, Schwabe, Reckeweg"></div>
-        <div class="field wide"><label>Details / notes (optional)</label><textarea id="fDet" rows="2" placeholder="Uses, symptoms, stock or shelf location…"></textarea></div>
-        <div class="field wide"><button class="btn primary" type="submit">+ Add to Inventory</button></div>
-      </form>
+      <p class="hint">Add a new medicine with its potency, list, company and details.</p>
+      <button class="add-big" type="button" data-open-add>＋ Add Medicine</button>
       <datalist id="nameList"></datalist>
 
       <h3>Potency options</h3>
@@ -115,6 +109,34 @@
   </div>
   <footer><div class="ornament">❧</div><p>Changes go live for everyone about a minute after you press “Save to website”.</p></footer>
 </div>
+<!-- Add Medicine pop-up -->
+<dialog id="addDlg" class="modal" aria-labelledby="addTitle">
+  <form id="addForm">
+    <div class="modal-head">
+      <h2 id="addTitle">＋ Add New Medicine</h2>
+      <button type="button" class="modal-x" data-close-add aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <label>Medicine name <span class="req">*</span>
+        <input id="fName" required placeholder="e.g. Belladonna" list="nameList" autocomplete="off"></label>
+      <div class="modal-row">
+        <label>Potency <span class="req">*</span><select id="fPot" required></select></label>
+        <label>Add to list
+          <select id="fList"><option value="med">Medicines</option><option value="rare">Rare Medicines</option></select></label>
+      </div>
+      <label>Company <span class="opt">(optional)</span>
+        <input id="fCo" placeholder="e.g. SBL, Schwabe, Reckeweg"></label>
+      <label>Details / notes <span class="opt">(optional)</span>
+        <textarea id="fDet" rows="3" placeholder="Uses, symptoms, stock or shelf location…"></textarea></label>
+      <p class="modal-msg" id="addMsg"></p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="m-btn ghost" data-close-add>Close</button>
+      <button type="submit" class="m-btn" value="add">Add &amp; add another</button>
+      <button type="submit" class="m-btn solid" value="save">Add &amp; save to website</button>
+    </div>
+  </form>
+</dialog>
 <div id="toast"></div>
 <script src="store.js"></script>
 <script src="manage.js"></script>

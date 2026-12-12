@@ -101,14 +101,22 @@ function fillNames() {
 }
 
 /* ---------- Add form ---------- */
-$("addForm").onsubmit = e => {
+const addDlg = $("addDlg");
+document.querySelectorAll("[data-open-add]").forEach(b => b.onclick = () => {
+  $("addMsg").textContent = ""; addDlg.showModal(); $("fName").focus();
+});
+document.querySelectorAll("[data-close-add]").forEach(b => b.onclick = () => addDlg.close());
+addDlg.addEventListener("click", e => { if (e.target === addDlg) addDlg.close(); }); // click outside closes
+$("addForm").onsubmit = async e => {
   e.preventDefault();
+  const how = e.submitter && e.submitter.value;
   const r = { id: uid(), name: cleanText($("fName").value), potency: $("fPot").value, list: $("fList").value, company: cleanText($("fCo").value), details: $("fDet").value.trim() };
   if (!r.name) return;
   if (items.some(x => key(x) === key(r)) && !confirm(`${r.name} ${r.potency} is already in ${LISTS[r.list]}. Add anyway?`)) return;
   items.unshift(r); commit();
-  $("fName").value = ""; $("fCo").value = ""; $("fDet").value = ""; $("fName").focus();
-  toast(`Added ${r.name} ${r.potency}`);
+  $("fName").value = ""; $("fCo").value = ""; $("fDet").value = "";
+  if (how === "save") { addDlg.close(); toast(`Added ${r.name} ${r.potency} — saving…`); await saveToGitHub(); }
+  else { $("addMsg").textContent = `✓ Added ${r.name} ${r.potency} to ${LISTS[r.list]}. Remember to save to the website.`; $("fName").focus(); }
 };
 
 /* ---------- Excel import ---------- */
