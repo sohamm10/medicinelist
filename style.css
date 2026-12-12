@@ -35,6 +35,9 @@ select { padding: 5px 8px; font-size: .9rem; }
 .search-row { display: flex; gap: 8px; }
 input[type=search] { flex: 1; padding: 12px 14px; font-size: 1.05rem; outline: none; }
 input[type=search]:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+/* While searching on a phone, leave room below so the search bar can scroll to the top of the screen */
+body.search-pinned #results { min-height: 100vh; }
+.search-panel { scroll-margin-top: 8px; }
 .btn { padding: 8px 14px; cursor: pointer; }
 .btn:hover, .chip:hover, .letter:hover, .tab:hover:not(.active) { filter: brightness(.93); }
 
