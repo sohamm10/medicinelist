@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medicine Inventory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Playfair+Display:wght@400;700&family=Special+Elite&family=VT323&family=Cinzel:wght@400;700&family=Courier+Prime&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=UnifrakturMaguntia&family=Press+Start+2P&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="apothecary">
+<div class="frame">
+  <header>
+    <div class="ornament">✦ ❦ ✦</div>
+    <h1>Medicine Inventory</h1>
+    <p class="subtitle">Homœopathic Dispensary Ledger</p>
+    <a class="navlink hidden" id="manageLink" href="manage.html">✎ Manage Inventory</a>
+    <div class="theme-picker">
+      <label for="theme">Theme</label>
+      <select id="theme"></select>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="med">Medicines <span id="countMed"></span></button>
+    <button class="tab" data-tab="rare">Rare Medicines <span id="countRare"></span></button>
+  </nav>
+
+  <section class="search-panel">
+    <div class="search-row">
+      <div class="search-box">
+        <input id="q" type="search" placeholder="Search all medicines &amp; rare medicines… (try: arn, &quot;nux vom&quot;, kali 200)" autocomplete="off">
+        <div id="suggest" class="suggest hidden"></div>
+      </div>
+      <button id="toggleAdv" class="btn">Advanced ▾</button>
+    </div>
+    <div id="adv" class="adv hidden">
+      <div class="field">
+        <label>Match mode</label>
+        <select id="mode">
+          <option value="contains">Contains</option>
+          <option value="starts">Starts with</option>
+          <option value="exact">Exact</option>
+          <option value="fuzzy">Fuzzy (typo tolerant)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Potency</label>
+        <div id="potencies" class="chips"></div>
+      </div>
+      <div class="field">
+        <label>First letter</label>
+        <div id="letters" class="letters"></div>
+      </div>
+      <div class="field">
+        <label>Sort by</label>
+        <select id="sort">
+          <option value="name-asc">Name A → Z</option>
+          <option value="name-desc">Name Z → A</option>
+          <option value="pot-asc">Potency low → high</option>
+          <option value="pot-desc">Potency high → low</option>
+          <option value="orig">Original order</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>View</label>
+        <select id="view">
+          <option value="table">Table</option>
+          <option value="cards">Cards</option>
+          <option value="grouped">Grouped by name</option>
+        </select>
+      </div>
+      <div class="field">
+        <label><input type="checkbox" id="both"> Search both lists</label>
+      </div>
+      <div class="field">
+        <button id="reset" class="btn">Reset filters</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="status" id="status"></div>
+  <main id="results"></main>
+
+  <footer>
+    <div class="ornament">❧</div>
+    <p>Shortcuts: <kbd>/</kbd> focus search · <kbd>Esc</kbd> clear · <kbd>T</kbd> next theme</p>
+  </footer>
+</div>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage Inventory</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Playfair+Display:wght@400;700&family=Special+Elite&family=VT323&family=Cinzel:wght@400;700&family=Courier+Prime&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=UnifrakturMaguntia&family=Press+Start+2P&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body data-theme="apothecary">
+<div class="frame">
+  <header>
+    <div class="ornament">✦ ❦ ✦</div>
+    <h1>Manage Inventory</h1>
+    <p class="subtitle">Import · Add · Edit · Remove</p>
+    <a class="navlink" href="index.html">← Back to Search</a>
+    <div class="theme-picker">
+      <label for="theme">Theme</label>
+      <select id="theme"></select>
+    </div>
+  </header>
+
+  <!-- Owner sign-in -->
+  <section class="panel" id="loginPanel">
+    <h2>❦ Owner Sign-in</h2>
+    <p class="hint">Only the owner of this website can make changes. Everyone else can view the medicine list but cannot edit it.</p>
+    <form id="loginForm" class="inline-form">
+      <input id="token" type="password" placeholder="GitHub personal access token" autocomplete="off">
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+    <p class="hint">Make a token at github.com → Settings → Developer settings → Fine-grained tokens. Give it access to the <b>medicinelist</b> repository only, with <b>Contents: Read and write</b>. The token is saved only in this browser.</p>
+    <p class="status" id="loginStatus"></p>
+  </section>
+
+  <div id="editor" class="hidden">
+  <div class="savebar" id="savebar">
+    <span id="who"></span>
+    <span class="spacer"></span>
+    <span id="dirty" class="status"></span>
+    <button class="btn primary" id="saveGh" disabled>Save to website</button>
+    <a class="btn" href="admin/" title="Content editor">Open CMS</a>
+    <button class="btn" id="logout">Sign out</button>
+  </div>
+
+  <div class="panels">
+    <!-- Import -->
+    <section class="panel">
+      <h2>❦ Import from Excel</h2>
+      <p class="hint">Upload .xlsx, .xls or .csv. Columns are detected automatically (Name / Medicine, Potency, Company). Without headers, column 1 = name and column 2 = potency.</p>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".xlsx,.xls,.csv,.ods" hidden>
+        <span id="dropText">Click or drop a file here</span>
+      </label>
+      <div id="importOpts" class="hidden">
+        <div class="form-grid">
+          <div class="field" id="sheetField"><label>Sheet</label><select id="sheet"></select></div>
+          <div class="field"><label>Import into</label>
+            <select id="impList"><option value="med">Medicines</option><option value="rare">Rare Medicines</option></select></div>
+          <div class="field"><label>Mode</label>
+            <select id="impMode">
+              <option value="append">Add to existing (skip duplicates)</option>
+              <option value="appendAll">Add to existing (keep duplicates)</option>
+              <option value="replace">Replace this list entirely</option>
+            </select></div>
+        </div>
+        <div class="status" id="impStatus"></div>
+        <div class="preview" id="preview"></div>
+        <div class="actions"><button class="btn primary" id="doImport">Import</button> <button class="btn" id="cancelImport">Cancel</button></div>
+      </div>
+    </section>
+
+    <!-- Add form -->
+    <section class="panel">
+      <h2>❦ Add Medicine</h2>
+      <form id="addForm" class="form-grid">
+        <div class="field wide"><label>Medicine name *</label><input id="fName" required placeholder="e.g. Belladonna" list="nameList"></div>
+        <div class="field"><label>Potency *</label><select id="fPot" required></select></div>
+        <div class="field"><label>List</label>
+          <select id="fList"><option value="med">Medicines</option><option value="rare">Rare Medicines</option></select></div>
+        <div class="field wide"><label>Company (optional)</label><input id="fCo" placeholder="e.g. SBL, Schwabe, Reckeweg"></div>
+        <div class="field wide"><button class="btn primary" type="submit">+ Add to Inventory</button></div>
+      </form>
+      <datalist id="nameList"></datalist>
+
+      <h3>Potency options</h3>
+      <div id="potList" class="chips"></div>
+      <form id="potForm" class="inline-form">
+        <input id="newPot" placeholder="New potency e.g. 10M, 6X, Q, 50M">
+        <button class="btn" type="submit">Add option</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- List -->
+  <section class="panel">
+    <h2>❦ Inventory Ledger</h2>
+    <div class="toolbar">
+      <input type="search" id="mq" placeholder="Filter by name…">
+      <select id="mList"><option value="">All lists</option><option value="med">Medicines</option><option value="rare">Rare Medicines</option></select>
+      <select id="mPot"><option value="">All potencies</option></select>
+    </div>
+    <div class="toolbar">
+      <span class="status" id="mStatus"></span>
+      <span class="spacer"></span>
+      <button class="btn" id="bulkMove" disabled>Move selected ⇄</button>
+      <button class="btn danger" id="bulkDel" disabled>Delete selected</button>
+      <button class="btn" id="exportCsv">Export Excel</button>
+      <button class="btn" id="resetAll">Discard changes &amp; reload</button>
+    </div>
+    <div id="table"></div>
+  </section>
+
+  </div>
+  <footer><div class="ornament">❧</div><p>Changes go live for everyone about a minute after you press “Save to website”.</p></footer>
+</div>
+<div id="toast"></div>
+<script src="store.js"></script>
+<script src="manage.js"></script>
+</body>
+</html>

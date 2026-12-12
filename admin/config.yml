@@ -1,0 +1,59 @@
+# Sveltia CMS — owner-only editor for the medicine inventory.
+# Sign in with GitHub (use "Sign In with Token" and a token that can write to this repo).
+# Only people with write access to sohamm10/medicinelist can save changes.
+backend:
+  name: github
+  repo: sohamm10/medicinelist
+  branch: main
+  commit_messages:
+    update: "Update {{collection}} “{{slug}}”"
+
+site_url: https://sohamm10.github.io/medicinelist/
+display_url: https://sohamm10.github.io/medicinelist/
+media_folder: assets/uploads
+public_folder: /medicinelist/assets/uploads
+
+collections:
+  - name: inventory
+    label: Inventory
+    editor: { preview: false }
+    files:
+      - name: medicines
+        label: Medicines & Rare Medicines
+        file: data/medicines.json
+        format: json
+        fields:
+          - name: medicines
+            label: Medicines
+            label_singular: Medicine
+            widget: list
+            summary: "{{fields.name}} — {{fields.potency}}"
+            fields: &medfields
+              - { name: name, label: Medicine name, widget: string }
+              - name: potency
+                label: Potency
+                widget: relation
+                collection: inventory
+                file: potencies
+                value_field: "potencies.*"
+                search_fields: ["potencies.*"]
+                display_fields: ["potencies.*"]
+              - { name: company, label: Company, widget: string, required: false }
+          - name: rare
+            label: Rare Medicines
+            label_singular: Rare Medicine
+            widget: list
+            summary: "{{fields.name}} — {{fields.potency}}"
+            fields: *medfields
+
+      - name: potencies
+        label: Potency options
+        file: data/potencies.json
+        format: json
+        fields:
+          - name: potencies
+            label: Potencies
+            label_singular: Potency
+            widget: list
+            hint: "Options offered in the Potency dropdown, e.g. 6C, 30C, 200C, 1M, 10M"
+            field: { name: potency, label: Potency, widget: string }
