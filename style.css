@@ -286,3 +286,18 @@ a.btn { text-decoration: none; display: inline-block; }
 .m-btn.solid:hover { background: #115e59; }
 .m-btn.ghost { border-color: #d1d5db; color: #4b5563; }
 @media (max-width: 520px) { .modal-row { grid-template-columns: 1fr; } .m-btn { flex: 1; } }
+
+/* ===== Inventory Ledger search bar ===== */
+.ledger-search { display: flex; align-items: center; gap: 0; margin: 4px 0 12px; background: #fff;
+  border: 2px solid #0f766e; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 12px rgba(15,118,110,.18); }
+.ledger-search:focus-within { box-shadow: 0 0 0 4px rgba(15,118,110,.25); }
+.ls-icon { padding: 0 4px 0 14px; font-size: 1.1rem; }
+.ledger-search input { flex: 1; border: none; outline: none; background: transparent; padding: 13px 10px;
+  font: 16px "Segoe UI", system-ui, sans-serif; color: #111827; min-width: 0; }
+.ledger-search input::-webkit-search-cancel-button { display: none; }
+.ls-clear { border: none; background: #e5e7eb; color: #374151; width: 28px; height: 28px; border-radius: 50%;
+  font-size: 1.1rem; cursor: pointer; margin-right: 8px; line-height: 1; }
+.ls-btn { border: none; align-self: stretch; padding: 0 26px; background: #0f766e; color: #fff; cursor: pointer;
+  font: 600 16px "Segoe UI", system-ui, sans-serif; }
+.ls-btn:hover { background: #115e59; }
+table.manage .details { margin-top: 2px; }

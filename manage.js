@@ -206,9 +206,21 @@ function cancelImport() {
 $("cancelImport").onclick = cancelImport;
 
 /* ---------- Table (edit / delete) ---------- */
+function markName(name) {
+  let out = esc(name);
+  $("mq").value.trim().split(/\s+/).filter(w => w.length > 0).forEach(w => {
+    out = out.replace(new RegExp(`(${esc(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "ig"), "<mark>$1</mark>");
+  });
+  return out;
+}
 function visible() {
-  const q = $("mq").value.toLowerCase().trim(), l = $("mList").value, p = $("mPot").value;
-  return items.filter(r => (!q || r.name.toLowerCase().includes(q)) && (!l || r.list === l) && (!p || r.potency === p));
+  const words = $("mq").value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const l = $("mList").value, p = $("mPot").value;
+  // Every word must match the name, potency, company or notes ("kali 200", "sbl", "fever")
+  return items.filter(r => {
+    const hay = `${r.name} ${r.potency} ${r.potency.replace(/C$/, "")} ${r.company} ${r.details || ""}`.toLowerCase();
+    return words.every(w => hay.includes(w)) && (!l || r.list === l) && (!p || r.potency === p);
+  });
 }
 function renderTable() {
   const rows = visible();
@@ -229,7 +241,7 @@ function renderTable() {
     </tr>` : `
     <tr data-id="${r.id}">
       <td><input type="checkbox" class="sel" ${selected.has(r.id) ? "checked" : ""}></td>
-      <td>${esc(r.name)}</td><td><span class="badge ${potClass(r.potency)}">${esc(r.potency || "—")}</span></td>
+      <td>${markName(r.name)}${r.details ? `<div class="details">${esc(r.details)}</div>` : ""}</td><td><span class="badge ${potClass(r.potency)}">${esc(r.potency || "—")}</span></td>
       <td>${r.list === "rare" ? "Rare" : "Medicine"}</td><td>${esc(r.company)}</td>
       <td class="acts"><button class="btn" data-a="edit">Edit</button><button class="btn" data-a="dup" title="Duplicate">⧉</button><button class="btn danger" data-a="del">Delete</button></td>
     </tr>`).join("") || `<tr><td colspan="6" class="empty">No entries.</td></tr>`}</tbody></table>`;
@@ -262,7 +274,19 @@ function saveRow(tr, r) {
   editing = null; commit(); toast(`Saved ${r.name}`);
 }
 
-$("mq").oninput = $("mList").onchange = $("mPot").onchange = renderTable;
+$("mList").onchange = $("mPot").onchange = renderTable;
+$("mq").oninput = () => { $("mClear").classList.toggle("hidden", !$("mq").value); renderTable(); };
+$("mSearch").onsubmit = e => {
+  e.preventDefault(); renderTable();
+  const n = visible().length;
+  toast($("mq").value.trim() ? `${n} medicine${n === 1 ? "" : "s"} found` : `Showing all ${n} medicines`);
+  $("table").scrollIntoView({ behavior: "smooth", block: "start" });
+};
+$("mClear").onclick = () => { $("mq").value = ""; $("mClear").classList.add("hidden"); renderTable(); $("mq").focus(); };
+document.addEventListener("keydown", e => {
+  const typing = ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName);
+  if (e.key === "/" && !typing && !$("addDlg").open) { e.preventDefault(); $("mq").focus(); $("mq").select(); }
+});
 $("bulkDel").onclick = () => {
   if (!confirm(`Delete ${selected.size} selected medicine(s)?`)) return;
   items = items.filter(r => !selected.has(r.id)); const n = selected.size; selected.clear(); commit(); toast(`Deleted ${n} entries`);
