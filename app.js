@@ -167,7 +167,7 @@ function buildControls() {
   const pinSearch = () => {
     if (!isPhone()) return;
     const y = $("q").getBoundingClientRect().top + window.scrollY - 10;
-    if (Math.abs(window.scrollY - y) > 4) window.scrollTo({ top: y, behavior: "smooth" });
+    if (Math.abs(window.scrollY - y) > 4) window.scrollTo({ top: y, behavior: "instant" }); // instant: smooth scrolls get cancelled by focus/keyboard
   };
   const pinSoon = () => { pinSearch(); setTimeout(pinSearch, 350); setTimeout(pinSearch, 700); }; // again after the keyboard opens
   const syncClear = () => $("qClear").classList.toggle("hidden", !$("q").value);
