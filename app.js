@@ -26,7 +26,7 @@ function parseQuery(q) {
     const neg = m[1] || m[3]; const raw = m[2] || m[4]; const t = norm(raw);
     if (!t) continue;
     const p = normPot(raw);
-    if (!neg && /\d/.test(raw) && known.has(p)) { pots.push(p); continue; }
+    if (!neg && (/\d/.test(raw) || p === "CM") && known.has(p)) { pots.push(p); continue; }
     (neg ? excl : terms).push(t);
   }
   return { terms, excl, pots };
