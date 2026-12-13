@@ -3,6 +3,9 @@ const THEMES = {
   apothecary: "Victorian Apothecary", parchment: "Old Parchment", typewriter: "Typewriter",
   terminal: "Green Terminal", artdeco: "Art Deco", library: "Mahogany Library",
   gothic: "Gothic Manuscript", newspaper: "Old Newspaper", sepia: "Sepia Photograph", arcade: "8‑bit Arcade",
+  botanical: "Botanical Herbarium", delft: "Delft Blue Porcelain", blueprint: "Engineer's Blueprint",
+  ledger: "Green Ledger Book", wanted: "Wild West Poster", nautical: "Nautical Chart", amber: "Amber Monitor",
+  chalkboard: "Schoolroom Chalkboard", woodblock: "Japanese Woodblock", seventies: "1970s Retro",
 };
 const LISTS = { med: "Medicines", rare: "Rare Medicines" };
 const DEFAULT_POTS = ["6C", "30C", "200C", "1M"];

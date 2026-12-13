@@ -1,4 +1,4 @@
-// Themes for the admin panel (Sveltia CMS) — the same 10 looks as the website.
+// Themes for the admin panel (Sveltia CMS) — the same 20 looks as the website.
 // The choice is shared with the website (same saved setting), so picking a theme
 // on either one applies to both. "Sveltia default" keeps the editor's own look.
 (function () {
@@ -13,6 +13,16 @@
     newspaper:  { label: "Old Newspaper", h: 40, s: 8, accent: "#111111", font: "Old Standard TT" },
     sepia:      { label: "Sepia Photograph", h: 30, s: 35, accent: "#6b4426", font: "Lora" },
     arcade:     { label: "8‑bit Arcade", dark: true, h: 262, s: 55, fgH: 300, fgS: 60, accent: "#ffd400", text: "#1b0b3a", font: "VT323", size: "17px" },
+    botanical:  { label: "Botanical Herbarium", h: 75, s: 30, accent: "#2f5d34", font: "Lora" },
+    delft:      { label: "Delft Blue Porcelain", h: 215, s: 45, accent: "#1d4597", font: "Old Standard TT" },
+    blueprint:  { label: "Engineer's Blueprint", dark: true, h: 212, s: 70, fgS: 60, accent: "#ffd866", text: "#0b3260", font: "Courier Prime" },
+    ledger:     { label: "Green Ledger Book", h: 100, s: 30, accent: "#9b1c1c", font: "Courier Prime" },
+    wanted:     { label: "Wild West Poster", h: 35, s: 50, accent: "#7a1e12", font: "Old Standard TT" },
+    nautical:   { label: "Nautical Chart", h: 170, s: 20, accent: "#12355b", font: "Lora" },
+    amber:      { label: "Amber Monitor", dark: true, h: 38, s: 80, fgS: 100, accent: "#ffcc4d", text: "#140c02", font: "VT323", size: "17px" },
+    chalkboard: { label: "Schoolroom Chalkboard", dark: true, h: 145, s: 20, fgS: 15, accent: "#ffe08a", text: "#1d2b22", font: "Architects Daughter" },
+    woodblock:  { label: "Japanese Woodblock", h: 40, s: 50, accent: "#a8281b", font: "Lora" },
+    seventies:  { label: "1970s Retro", h: 38, s: 65, accent: "#a3401a", font: "Lora" },
   };
   const KEY = "medTheme";
   const root = document.documentElement;
@@ -48,7 +58,7 @@
 
   const fonts = document.createElement("link");
   fonts.rel = "stylesheet";
-  fonts.href = "https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Lora&family=Courier+Prime&family=VT323&family=Old+Standard+TT&display=swap";
+  fonts.href = "https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Lora&family=Courier+Prime&family=VT323&family=Old+Standard+TT&family=Architects+Daughter&display=swap";
   document.head.appendChild(fonts);
 
   function apply(k) {

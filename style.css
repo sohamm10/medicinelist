@@ -175,6 +175,107 @@ kbd { border: 1px solid var(--line); padding: 0 5px; border-radius: 3px; backgro
 [data-theme=arcade] .tab.active, [data-theme=arcade] .chip.on, [data-theme=arcade] .letter.on,
 [data-theme=arcade] .badge.hi { color: #1b0b3a; }
 
+/* ===== 10 more old-school themes (WCAG AA contrast) ===== */
+[data-theme=botanical] {
+  --bg: #eef0e2; --bg2: #dfe5cc; --card: #f9f9f0; --ink: #1f2e1c; --muted: #46573d; --accent: #2f5d34;
+  --line: #8fa27a; --mark: #f2d675; --font: "Lora", serif; --head: "Cormorant Garamond", serif;
+  --texture: radial-gradient(ellipse at 10% 0%, rgba(47,93,52,.18), transparent 45%),
+             radial-gradient(ellipse at 90% 100%, rgba(120,140,60,.2), transparent 45%);
+}
+[data-theme=botanical] h1 { font-weight: 700; font-style: italic; font-size: 3.2rem; }
+[data-theme=botanical] th { font-weight: 700; font-size: 1.1rem; }
+
+[data-theme=delft] {
+  --bg: #e8eef7; --bg2: #d4e0f0; --card: #fbfcff; --ink: #10264f; --muted: #34507f; --accent: #1d4597;
+  --line: #6f8fc7; --mark: #ffe08a; --font: "Old Standard TT", serif; --head: "Playfair Display", serif; --radius: 10px;
+  --texture: radial-gradient(circle at 50% 50%, rgba(29,69,151,.13) 0 6px, transparent 7px),
+             radial-gradient(circle at 0 0, rgba(29,69,151,.08) 0 12px, transparent 13px);
+  background-size: 36px 36px;
+}
+[data-theme=delft] .frame { border-width: 5px; }
+[data-theme=delft] h1 { font-style: italic; }
+
+[data-theme=blueprint] {
+  --bg: #0e3a6b; --bg2: #12467f; --card: #0b3260; --ink: #eef5ff; --muted: #b7d2f2; --accent: #ffd866;
+  --line: #6d9bd0; --mark: #2a5f9e; --font: "Courier Prime", monospace; --head: "Architects Daughter", cursive; --radius: 0;
+  --shadow: none;
+  --texture: linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+[data-theme=blueprint] .frame { border-style: dashed; }
+[data-theme=blueprint] h1 { letter-spacing: 3px; }
+
+[data-theme=ledger] {
+  --bg: #e7efe0; --bg2: #d6e4cc; --card: #f6faf0; --ink: #1d2a1d; --muted: #485a44; --accent: #9b1c1c;
+  --line: #8db08a; --mark: #f5e08a; --font: "Courier Prime", monospace; --head: "Old Standard TT", serif; --radius: 0;
+  --texture: linear-gradient(90deg, transparent 46px, rgba(155,28,28,.35) 46px 48px, transparent 48px),
+             repeating-linear-gradient(0deg, transparent 0 25px, rgba(60,120,70,.22) 25px 26px);
+}
+[data-theme=ledger] h1 { font-weight: 700; text-transform: uppercase; letter-spacing: 3px; }
+[data-theme=ledger] th { border-bottom: 3px double var(--accent); }
+
+[data-theme=wanted] {
+  --bg: #d9b98a; --bg2: #c9a46e; --card: #f1dfb8; --ink: #2a1a0c; --muted: #4e331b; --accent: #7a1e12;
+  --line: #8a6236; --mark: #f0c05a; --font: "Old Standard TT", serif; --head: "Rye", serif; --radius: 0;
+  --shadow: 2px 2px 0 rgba(42,26,12,.45);
+  --texture: radial-gradient(ellipse at center, transparent 45%, rgba(90,55,20,.5) 100%);
+}
+[data-theme=wanted] h1 { text-transform: uppercase; letter-spacing: 2px; }
+[data-theme=wanted] .tab { font-size: 1rem; }
+
+[data-theme=nautical] {
+  --bg: #dbe7e4; --bg2: #c4d8d4; --card: #f6f3e6; --ink: #13233a; --muted: #3a4d64; --accent: #12355b;
+  --line: #7c95a8; --mark: #f6d27a; --font: "Lora", serif; --head: "Cinzel", serif;
+  --texture: repeating-conic-gradient(from 0deg at 50% 50%, rgba(18,53,91,.05) 0 7.5deg, transparent 7.5deg 15deg);
+}
+[data-theme=nautical] h1 { font-weight: 700; letter-spacing: 4px; }
+[data-theme=nautical] .frame { border-width: 4px; }
+
+[data-theme=amber] {
+  --bg: #140c02; --bg2: #241603; --card: #1a1003; --ink: #ffb000; --muted: #e09a10; --accent: #ffcc4d;
+  --line: #8a5c00; --mark: #6b4700; --font: "VT323", monospace; --head: "VT323", monospace; --radius: 0;
+  --shadow: 0 0 8px rgba(255,176,0,.25); font-size: 21px;
+  --texture: repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px);
+}
+[data-theme=amber] h1, [data-theme=amber] td { text-shadow: 0 0 6px rgba(255,176,0,.45); }
+[data-theme=amber] h1::before { content: "C:\\> "; }
+
+[data-theme=chalkboard] {
+  --bg: #22342a; --bg2: #2c4236; --card: #2a3d31; --ink: #f4f2e8; --muted: #cdd6c4; --accent: #ffe08a;
+  --line: #8aa394; --mark: #5c6a3a; --font: "Architects Daughter", cursive; --head: "Architects Daughter", cursive;
+  --shadow: none;
+  --texture: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.07), transparent 60%);
+}
+[data-theme=chalkboard] .frame { border: 14px solid #7a5230; box-shadow: 0 18px 40px rgba(0,0,0,.4); }
+[data-theme=chalkboard] h1 { letter-spacing: 2px; }
+
+[data-theme=woodblock] {
+  --bg: #efe3c9; --bg2: #e2d0aa; --card: #f8f0de; --ink: #1b1f3a; --muted: #474859; --accent: #a8281b;
+  --line: #2c3e6b; --mark: #f3c969; --font: "Lora", serif; --head: "Cormorant Garamond", serif; --radius: 0;
+  --texture: radial-gradient(circle at 50% 100%, transparent 14px, rgba(44,62,107,.16) 15px 17px, transparent 18px 22px, rgba(44,62,107,.16) 23px 25px, transparent 26px);
+  background-size: 52px 26px;
+}
+[data-theme=woodblock] h1 { font-weight: 700; font-size: 3.2rem; letter-spacing: 2px; }
+[data-theme=woodblock] .frame { border: 6px solid var(--line); }
+
+[data-theme=seventies] {
+  --bg: #f3e2c0; --bg2: #e9cf9d; --card: #fbf1dc; --ink: #3a2212; --muted: #66421f; --accent: #a3401a;
+  --line: #c98a3c; --mark: #f4c95d; --font: "Lora", serif; --head: "Fraunces", serif; --radius: 14px;
+  --texture: linear-gradient(180deg, #8a3b12 0 18px, #c9661f 18px 36px, #e0a030 36px 54px, transparent 54px);
+}
+[data-theme=seventies] h1 { font-weight: 900; font-size: 3.1rem; }
+[data-theme=seventies] .tab, [data-theme=seventies] .badge { border-radius: 999px; }
+
+/* Readable placeholder text on the new themes */
+:is([data-theme=botanical], [data-theme=delft], [data-theme=blueprint], [data-theme=ledger], [data-theme=wanted],
+  [data-theme=nautical], [data-theme=amber], [data-theme=chalkboard], [data-theme=woodblock], [data-theme=seventies])
+  input::placeholder { color: var(--muted); opacity: 1; }
+/* Tab counts and the dimmed tabs while searching stay readable on the new themes */
+:is([data-theme=botanical], [data-theme=delft], [data-theme=blueprint], [data-theme=ledger], [data-theme=wanted],
+  [data-theme=nautical], [data-theme=amber], [data-theme=chalkboard], [data-theme=woodblock], [data-theme=seventies]) .tab span { opacity: 1; }
+:is([data-theme=botanical], [data-theme=delft], [data-theme=blueprint], [data-theme=ledger], [data-theme=wanted],
+  [data-theme=nautical], [data-theme=amber], [data-theme=chalkboard], [data-theme=woodblock], [data-theme=seventies]) .muted-tabs .tab { opacity: 1; color: var(--muted); border-style: dashed; box-shadow: none; }
+
 /* ===== Navigation & Manage page ===== */
 .navlink { position: absolute; top: 0; left: 0; font-size: .9rem; color: var(--accent); text-decoration: none;
   border: 1px solid var(--line); padding: 4px 10px; border-radius: var(--radius); background: var(--bg); }
